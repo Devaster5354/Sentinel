@@ -1,0 +1,48 @@
+# Configuration file for Deepfake Detection Project
+# Research Paper: Advanced Deepfake Detection Using Multi-Modal Features and Ensemble Learning
+
+data:
+  base_path: "data"  # Relative path for GitHub compatibility
+  img_size: 224
+  batch_size: 64
+  num_workers: 8  # Increased for production
+  seed: 42
+
+training:
+  epochs: 50  # Increased for thorough training
+  head_epochs: 5  # Initial head training
+  finetune_epochs: 45  # Fine-tuning phase
+  lr_head: 1e-3
+  lr_finetune: 1e-5
+  weight_decay: 1e-4
+  pos_weight: 1.5  # For balanced loss
+  patience: 5  # For scheduler
+
+models:
+  xception:
+    name: "xception"
+    pretrained: true
+  efficientnet:
+    name: "efficientnet_b4"
+    pretrained: true
+  vit:
+    name: "vit_base_patch16_224"
+    pretrained: true
+
+meta_learner:
+  hidden_dims: [32, 16]
+  dropout: 0.25
+  epochs: 100  # More epochs for meta learner
+
+augmentation:
+  horizontal_flip: 0.5
+  rotate_limit: 8
+  random_resized_crop_scale: [0.95, 1.0]
+  brightness_contrast: 0.4
+  color_jitter: 0.3
+  gaussian_blur: [3, 5, 0.3]
+  gauss_noise: [0.02, 0.08, 0.4]
+  compression: [40, 100, 0.5]
+  coarse_dropout: [1, 4, 8, 16, 0.3]
+
+device: "cuda"  # Force CUDA for production

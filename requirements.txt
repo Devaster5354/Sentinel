@@ -1,0 +1,43 @@
+# Core Deep Learning
+torch>=2.0.0
+torchvision
+timm
+
+# Image Processing
+opencv-python
+Pillow
+numpy<2.0.0
+
+# Data Augmentation
+albumentations
+
+# Data Handling
+pandas
+scikit-learn
+
+# Visualization & Analysis
+matplotlib
+seaborn
+
+# Frequency Domain (FFT)
+scipy
+
+# Configuration
+pyyaml
+
+# Explainability
+grad-cam
+
+# Training Utilities
+tqdm
+
+# Web App (later stage)
+streamlit
+fastapi
+uvicorn
+python-multipart
+aiofiles
+requests
+
+# Optional (recommended for speed & stability)
+albumentations

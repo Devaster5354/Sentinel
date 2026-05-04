@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""
+Advanced Model Training Script
+Research Paper: Advanced Deepfake Detection Using Multi-Modal Features and Ensemble Learning
+
+This script trains advanced production-ready models with optimized data loading,
+high-frequency features, and robust training pipelines.
+"""
+
+import os
+import sys
+import numpy as np
+from collections import Counter
+
+# Add src to path
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+
+from src.utils import set_seed, load_config, get_device
+from src.data import load_paths_labels, create_dataloaders
+from src.models import get_model, get_meta_learner
+from src.train import setup_logging, train_model, train_meta_learner
+
+
+def main():
+    # Configuration
+    config_path = os.path.join(os.path.dirname(__file__), '..', 'configs', 'config.yaml')
+    config = load_config(config_path)
+
+    # Setup
+    set_seed(config["data"]["seed"])
+    device = get_device(config["device"])
+    print(f"Using device: {device}")
+
+    # Setup logging
+    setup_logging("logs", "advanced_training")
+
+    # Data paths
+    data_config = config["data"]
+    base_path = data_config["base_path"]
+    train_path = os.path.join(base_path, "train")
+    val_path = os.path.join(base_path, "val")
+    cache_dir = os.path.join(base_path, "cache_v2")
+
+    # Check if data exists
+    if not os.path.exists(train_path):
+        print(f"ERROR: Training data not found at {train_path}")
+        print("Please ensure your dataset is properly organized in the 'data' directory")
+        return
+
+    # Load subset for advanced training (as in original)
+    train_paths, train_labels = load_paths_labels(train_path)
+    val_paths, val_labels = load_paths_labels(val_path)
+
+    # Use subset for faster iteration in research
+    train_paths = train_paths[:2000]
+    train_labels = train_labels[:2000]
+    val_paths = val_paths[:1000]
+    val_labels = val_labels[:1000]
+
+    print("Train:", Counter(train_labels))
+    print("Val:", Counter(val_labels))
+
+    # Create advanced data loaders
+    train_loader, val_loader, _ = create_dataloaders(
+        config, train_paths, train_labels, val_paths, val_labels, advanced=True
+    )
+
+    # Train individual models
+    models_config = config["models"]
+    results = {}
+    meta_features = []
+
+    for model_key in models_config:
+        print(f"\n{'='*50}")
+        print(f"TRAINING {model_key.upper()} (ADVANCED)")
+        print(f"{'='*50}")
+
+        model = get_model(models_config[model_key], device)
+        best_auc, best_probs, labels = train_model(
+            model, train_loader, val_loader, config, device, f"{model_key}_adv", "checkpoints"
+        )
+
+        results[f"{model_key}_adv"] = best_auc
+        meta_features.append(best_probs.reshape(-1, 1))
+
+    # Train meta learner
+    print(f"\n{'='*50}")
+    print("TRAINING META LEARNER (ADVANCED)")
+    print(f"{'='*50}")
+
+    X_meta = np.hstack(meta_features)
+    y_meta = labels
+    meta_auc, meta_probs = train_meta_learner(X_meta, y_meta, config, device, "checkpoints")
+
+    results["meta_adv"] = meta_auc
+
+    # Final results
+    print(f"\n{'='*50}")
+    print("ADVANCED FINAL RESULTS")
+    print(f"{'='*50}")
+    for k, v in results.items():
+        print(f"{k}: AUC={v:.4f}")
+
+    # Save final predictions
+    np.save("checkpoints/meta_adv_val_probs.npy", meta_probs)
+
+
+if __name__ == "__main__":
+    main()

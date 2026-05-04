@@ -1,0 +1,55 @@
+# Model checkpoints
+checkpoints/
+*.pth
+*.npy
+
+# Logs
+logs/
+*.log
+
+# Cache
+data/cache_v2/
+
+# Dataset
+data/
+!data/README.md
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.log
+.git
+.mypy_cache
+.pytest_cache
+.hypothesis
+
+# Jupyter
+.ipynb_checkpoints
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Data (uncomment if you want to ignore data folder)
+# data/
